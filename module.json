@@ -1,0 +1,51 @@
+{
+  "id": "pf2e-blight-bar",
+  "title": "PF2E Blight Bar",
+  "version": "1.0.0",
+  "description": "Tracks blight corruption for PF2E with animated bars, damage interception, consumable boluses, and per-player configuration.",
+  "authors": [
+    {
+      "name": "Sylicilat"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13"
+  },
+  "styles": ["styles/blight-bar.css"],
+  "esmodules": ["scripts/main.js"],
+  "packs": [
+    {
+      "name": "pf2e-blight-bar-macros",
+      "label": "Blight Bar Macros",
+      "path": "packs/pf2e-blight-bar-macros.db",
+      "type": "Macro",
+      "system": "pf2e",
+      "private": true
+    },
+    {
+      "name": "pf2e-blight-bar-items",
+      "label": "Blight Bar Items",
+      "path": "packs/pf2e-blight-bar-items.db",
+      "type": "Item",
+      "system": "pf2e"
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "pf2e",
+        "type": "system",
+        "compatibility": { "minimum": "6.0" }
+      }
+    ],
+    "requires": [
+      {
+        "id": "lib-wrapper",
+        "type": "module",
+        "compatibility": { "minimum": "1.12" }
+      }
+    ]
+  },
+  "socket": true
+}

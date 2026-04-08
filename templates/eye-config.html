@@ -1,0 +1,69 @@
+<form style="display:flex;flex-direction:column;height:100%;">
+  <p style="font-size:0.85em;color:#888;margin-bottom:4px;">
+    Configure the eyes that appear on the blight bar. Each eye activates when blight reaches its threshold.
+    Position is in pixels within the 300×90 bar container (bar fill sits at top: 25px, height: 40px).
+  </p>
+  <p style="font-size:0.82em;color:#888;margin-bottom:10px;">
+    Changes take effect after saving — the bar re-renders automatically for the GM's client.
+    Players will see the update on their next bar re-render (e.g. after a blight change).
+  </p>
+
+  <div style="flex:1;overflow-y:auto;max-height:360px;border:1px solid #444;border-radius:4px;">
+    <table style="width:100%;border-collapse:collapse;font-size:0.88em;">
+      <thead style="position:sticky;top:0;background:#1a1a1a;z-index:1;">
+        <tr style="border-bottom:2px solid #555;text-align:left;">
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;">#</th>
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;" title="Left offset in px from bar left edge">Left (px)</th>
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;" title="Top offset in px from bar container top">Top (px)</th>
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;" title="Blink animation cycle duration in seconds">Blink (s)</th>
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;" title="Blink animation start delay in seconds">Delay (s)</th>
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;" title="Blight percentage at which this eye appears">Threshold (%)</th>
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each eyes}}
+        <tr style="border-bottom:1px solid #333;">
+          <td style="padding:5px 8px;color:#666;font-family:monospace;">{{idx}}</td>
+          <td style="padding:5px 8px;">
+            <input type="number" name="l-{{idx}}" value="{{l}}" min="0" max="300" style="width:58px;" />
+          </td>
+          <td style="padding:5px 8px;">
+            <input type="number" name="t-{{idx}}" value="{{t}}" min="0" max="90" style="width:58px;" />
+          </td>
+          <td style="padding:5px 8px;">
+            <input type="number" name="dur-{{idx}}" value="{{dur}}" min="0.1" step="0.1" style="width:58px;" />
+          </td>
+          <td style="padding:5px 8px;">
+            <input type="number" name="delay-{{idx}}" value="{{delay}}" min="0" step="0.1" style="width:58px;" />
+          </td>
+          <td style="padding:5px 8px;">
+            <input type="number" name="threshold-{{idx}}" value="{{threshold}}" min="0" max="100" style="width:58px;" />
+          </td>
+          <td style="padding:5px 8px;">
+            <button type="button" class="btn-remove-eye" data-idx="{{idx}}"
+                    style="padding:2px 6px;font-size:0.8em;background:#3a1a1a;border:1px solid #5a2a2a;"
+                    title="Remove this eye">
+              <i class="fas fa-times"></i>
+            </button>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:10px;">
+    <button type="button" id="add-eye" style="width:100%;margin-bottom:8px;background:#1a2a1a;border:1px solid #2a4a2a;">
+      <i class="fas fa-plus"></i> Add Eye
+    </button>
+    <div style="display:flex;gap:8px;">
+      <button type="button" id="save-eye-config" style="flex:1;">
+        <i class="fas fa-save"></i> Save
+      </button>
+      <button type="button" id="restore-eye-defaults" style="flex:1;">
+        <i class="fas fa-undo"></i> Restore Defaults
+      </button>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,27 @@
+# ── OS ───────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editors ──────────────────────────────────────────────────────────────────
+.idea/
+*.suo
+*.user
+
+# ── Node (if build tooling is ever added) ────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log*
+dist/
+
+# ── Foundry runtime artefacts ────────────────────────────────────────────────
+# Foundry v13 auto-migrates NEDB .db files to LevelDB directories on first load.
+# These directories must NOT be committed — they live on the server only.
+packs/*/
+
+# NEDB lock / temp files created while Foundry is running
+packs/*.db~
+packs/*.lock
+
+# ── Claude Code session data ──────────────────────────────────────────────────
+.claude/

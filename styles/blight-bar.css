@@ -1,0 +1,389 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Blight Bar Styles
+
+   All instances share the class .blight-bar-app (set via DEFAULT_OPTIONS.classes).
+   The player bar has id="blight-container"; GM bars have id="blight-container-{charId}".
+   Container: 300×90px — bar sits at y=25..65; eyes float above/inside the bar.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Shared animations ───────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position:   0 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+/* Eye glow pulse */
+@keyframes eyePulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(200,40,40,.4)); }
+  50%       { filter: drop-shadow(0 0 16px rgba(220,20,20,1)); }
+}
+
+/* Eye blink — scaleY collapses the eye shut briefly */
+@keyframes eyeBlink {
+  0%, 87%, 100% { transform: scaleY(1); }
+  90%            { transform: scaleY(0.05); }
+  93%            { transform: scaleY(1); }
+}
+
+/* Fog drift */
+@keyframes fd1 {
+  0%   { transform: translateX(-18%) scaleY(1);   opacity: .20; }
+  50%  { transform: translateX(  4%) scaleY(1.2); opacity: .25; }
+  100% { transform: translateX( 22%) scaleY( .9); opacity: .17; }
+}
+@keyframes fd2 {
+  0%   { transform: translateX( 12%) scaleX(1);   opacity: .14; }
+  100% { transform: translateX(-22%) scaleX(1.3); opacity: .22; }
+}
+@keyframes fd3 {
+  0%   { transform: translateY(-12%) rotate(-3deg); opacity: .12; }
+  100% { transform: translateY( 12%) rotate( 3deg); opacity: .18; }
+}
+
+
+/* ══ Container (ApplicationV2 outer element) ═════════════════════════════ */
+.blight-bar-app {
+  position: fixed !important;
+  z-index: 10000 !important;
+  cursor: move;
+  user-select: none;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* Hide any window chrome Foundry might render */
+.blight-bar-app .window-header { display: none !important; }
+
+/* Ensure the inner content wrapper never clips the bar */
+.blight-bar-app .window-content {
+  overflow: visible !important;
+  padding: 0 !important;
+  height: 100% !important;
+  background: transparent !important;
+}
+
+/* Wrap is always 90px — secondary bar flows below it */
+.blight-bar-app .blight-bar-wrap {
+  width: 100%;
+  height: 90px;
+}
+
+
+/* ══ FANCY MODE ═══════════════════════════════════════════════════════════ */
+/* isolation: isolate creates a stacking context so z-index on children
+   (bar-outer z:1, eyes z:2) are compared within it.
+   overflow: visible lets eyes extend slightly beyond container bounds.    */
+.blight-bar-app .style-fancy {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+}
+
+
+/* ── Fancy: bar outer ────────────────────────────────────────────────────
+   Sits at top:25px within the 300×90 container (25px top bleed zone).   */
+.blight-bar-app .style-fancy .bar-outer {
+  position: absolute;
+  left: 0; top: 25px;
+  width: 100%; height: 40px;
+  border: 2px solid #3a3a3a;
+  border-radius: 8px;
+  background: #2a2a2a;
+  box-shadow: 0 0 24px rgba(0,0,0,.9), inset 0 0 30px rgba(0,0,0,.7);
+  overflow: hidden;
+  z-index: 1;
+}
+
+
+/* ── Fancy: fill ─────────────────────────────────────────────────────── */
+.blight-bar-app .style-fancy .bar-fill {
+  position: absolute;
+  left: 0; top: 0;
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+.blight-bar-app .style-fancy .bar-fill.low      { background: hsl(0, 0%, 48%); }
+.blight-bar-app .style-fancy .bar-fill.warning  { background: hsl(0, 0%, 34%); }
+.blight-bar-app .style-fancy .bar-fill.danger   { background: hsl(0, 0%, 22%); }
+.blight-bar-app .style-fancy .bar-fill.critical { background: hsl(0, 0%, 14%); }
+
+
+/* ── Fancy: fog ──────────────────────────────────────────────────────── */
+.blight-bar-app .style-fancy .fog {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.blight-bar-app .style-fancy .fog-l {
+  position: absolute; inset: -50% -25%;
+  border-radius: 40%;
+  mix-blend-mode: overlay;
+}
+.blight-bar-app .style-fancy .fog-l:nth-child(1) {
+  background: radial-gradient(ellipse 60% 50% at 30% 50%, #bbb 0%, transparent 70%);
+  animation: fd1 8s ease-in-out infinite alternate; opacity: .20;
+}
+.blight-bar-app .style-fancy .fog-l:nth-child(2) {
+  background: radial-gradient(ellipse 50% 60% at 70% 50%, #999 0%, transparent 70%);
+  animation: fd2 11s ease-in-out infinite alternate; opacity: .14;
+}
+.blight-bar-app .style-fancy .fog-l:nth-child(3) {
+  background: radial-gradient(ellipse 70% 40% at 50% 60%, #aaa 0%, transparent 65%);
+  animation: fd3 14s ease-in-out infinite alternate; opacity: .12;
+}
+
+
+/* ── Fancy: label ────────────────────────────────────────────────────── */
+.blight-bar-app .style-fancy .bar-label {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.blight-bar-app .style-fancy .lbl-pct {
+  color: rgba(235, 225, 215, .88);
+  font-family: 'Palatino Linotype', Palatino, serif;
+  font-size: 14px; font-weight: bold; letter-spacing: 1px;
+  text-shadow: 0 0 12px #000, 0 0 4px #000;
+}
+
+
+/* ── Fancy: eyes ─────────────────────────────────────────────────────────
+   z-index: 2 → topmost layer, renders over bar.
+   Each eye carries --blink-dur and --blink-delay CSS custom properties
+   set via inline style in the template for per-eye random blink timing.  */
+.blight-bar-app .style-fancy .eye-wrap {
+  position: absolute;
+  width: 42px; height: 26px;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+  pointer-events: none;
+}
+.blight-bar-app .style-fancy .eye-wrap.on {
+  opacity: 1;
+  animation:
+    eyePulse 2.8s ease-in-out infinite,
+    eyeBlink var(--blink-dur, 10s) ease-in-out var(--blink-delay, 0s) infinite;
+}
+
+/* ── Disable blinking: keep pulse glow, remove blink animation ── */
+.blight-bar-app.bb-no-blink .style-fancy .eye-wrap.on {
+  animation: eyePulse 2.8s ease-in-out infinite;
+}
+
+/* ── Disable eyes entirely ── */
+.blight-bar-app.bb-no-eyes .style-fancy .eye-wrap {
+  display: none !important;
+}
+
+
+/* ══ GM BLIGHT PANEL ════════════════════════════════════════════════════ */
+.blight-bar-app.gm-blight-panel-active {
+  background: rgba(12, 12, 12, 0.92) !important;
+  border: 1px solid #333 !important;
+  border-radius: 5px !important;
+  box-shadow: 0 0 12px rgba(0,0,0,.6) !important;
+  overflow: hidden !important;
+}
+
+.blight-bar-app .gm-blight-panel {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-sizing: border-box;
+}
+
+.blight-bar-app .gm-blight-header {
+  color: #666;
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-family: monospace;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #2a2a2a;
+  flex-shrink: 0;
+}
+
+.blight-bar-app .gm-blight-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.blight-bar-app .gm-blight-name {
+  flex: 0 0 72px;
+  font-size: 11px;
+  color: #bbb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: monospace;
+}
+
+.blight-bar-app .gm-blight-bar-wrap {
+  flex: 1;
+  position: relative;
+  height: 16px;
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.blight-bar-app .gm-blight-fill {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  transition: width 0.5s;
+}
+
+.blight-bar-app .gm-blight-fill.low     { background: linear-gradient(to right, #444, #111); }
+.blight-bar-app .gm-blight-fill.warning { background: linear-gradient(to right, #993, #400); }
+.blight-bar-app .gm-blight-fill.danger  {
+  background: repeating-linear-gradient(-45deg, #b43, #b43 10px, #300 10px, #300 20px);
+  animation: shimmer 4s infinite linear;
+}
+.blight-bar-app .gm-blight-fill.critical {
+  background: repeating-linear-gradient(-45deg, #800, #800 8px, #000 8px, #000 16px);
+  animation: shimmer 4s infinite linear, flicker 6s infinite ease-in-out;
+}
+
+.blight-bar-app .gm-blight-pct {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  line-height: 16px;
+  font-size: 10px;
+  font-family: monospace;
+  color: #ddd;
+  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000,
+               -1px  1px 0 #000, 1px  1px 0 #000;
+  pointer-events: none;
+}
+
+
+/* ══ GM SECONDARY ROW ═══════════════════════════════════════════════════ */
+.blight-bar-app .gm-secondary-row {
+  height: 22px;
+  padding-left: 14px;
+}
+
+.blight-bar-app .gm-secondary-name {
+  flex: 0 0 72px;
+  font-size: 10px;
+  color: #777;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: monospace;
+}
+
+.blight-bar-app .gm-secondary-fill {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  transition: width 0.5s;
+}
+
+.blight-bar-app .gm-secondary-fill.low     { background: linear-gradient(to right, #444, #111); }
+.blight-bar-app .gm-secondary-fill.warning { background: linear-gradient(to right, #993, #400); }
+.blight-bar-app .gm-secondary-fill.danger  {
+  background: repeating-linear-gradient(-45deg, #b43, #b43 10px, #300 10px, #300 20px);
+  animation: shimmer 4s infinite linear;
+}
+.blight-bar-app .gm-secondary-fill.critical {
+  background: repeating-linear-gradient(-45deg, #800, #800 8px, #000 8px, #000 16px);
+  animation: shimmer 4s infinite linear, flicker 6s infinite ease-in-out;
+}
+
+.blight-bar-app .gm-secondary-pct {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  line-height: 16px;
+  font-size: 10px;
+  font-family: monospace;
+  color: #ddd;
+  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000,
+               -1px  1px 0 #000, 1px  1px 0 #000;
+  pointer-events: none;
+}
+
+
+/* ══ PLAYER SECONDARY BAR ════════════════════════════════════════════════ */
+.blight-bar-app .secondary-blight-wrap {
+  padding: 4px 4px 0;
+}
+
+.blight-bar-app .secondary-blight-label {
+  font-size: 10px;
+  color: #777;
+  font-family: monospace;
+  margin-bottom: 3px;
+  padding-left: 2px;
+}
+
+.blight-bar-app .secondary-blight-bar {
+  position: relative;
+  height: 16px;
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.blight-bar-app .secondary-blight-fill {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  transition: width 0.5s;
+}
+
+.blight-bar-app .secondary-blight-fill.low     { background: linear-gradient(to right, #444, #111); }
+.blight-bar-app .secondary-blight-fill.warning { background: linear-gradient(to right, #993, #400); }
+.blight-bar-app .secondary-blight-fill.danger  {
+  background: repeating-linear-gradient(-45deg, #b43, #b43 10px, #300 10px, #300 20px);
+  animation: shimmer 4s infinite linear;
+}
+.blight-bar-app .secondary-blight-fill.critical {
+  background: repeating-linear-gradient(-45deg, #800, #800 8px, #000 8px, #000 16px);
+  animation: shimmer 4s infinite linear, flicker 6s infinite ease-in-out;
+}
+
+/* ── Bolus degradation timer badge (shown in actor sheet inventory) ──────────── */
+.bb-degrade-timer {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.75em;
+  opacity: 0.75;
+  color: #c8a44a;
+  font-family: monospace;
+  pointer-events: none;
+}
+.bb-degrade-timer.bb-degrade-imminent {
+  color: #c0392b;
+  opacity: 1;
+}
+
+.blight-bar-app .secondary-blight-pct {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  line-height: 16px;
+  font-size: 10px;
+  font-family: monospace;
+  color: #ddd;
+  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000,
+               -1px  1px 0 #000, 1px  1px 0 #000;
+  pointer-events: none;
+}

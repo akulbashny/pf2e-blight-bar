@@ -1,0 +1,14 @@
+<div class="blight-bar-container">
+  <div class="blight-bar-wrap style-fancy" title="{{blight}} / {{maxBlight}} Blight">
+    {{> modules/pf2e-blight-bar/templates/blight-bar-fancy.html}}
+  </div>
+  {{#if hasSecondary}}
+  <div class="secondary-blight-wrap" title="{{secBlight}} / {{secMax}} {{secLabel}}">
+    <div class="secondary-blight-label">↳ {{secLabel}}</div>
+    <div class="secondary-blight-bar">
+      <div class="secondary-blight-fill {{secBlightClass}}" style="width: {{secPct}}%;"></div>
+      <span class="secondary-blight-pct">{{secPct}}%</span>
+    </div>
+  </div>
+  {{/if}}
+</div>

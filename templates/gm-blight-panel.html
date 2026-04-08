@@ -1,0 +1,23 @@
+<div class="gm-blight-panel">
+  <div class="gm-blight-header">BLIGHT</div>
+  {{#each players}}
+  <div data-char-id="{{charId}}">
+    <div class="gm-blight-row">
+      <span class="gm-blight-name" title="{{playerName}}">{{charName}}</span>
+      <div class="gm-blight-bar-wrap">
+        <div class="gm-blight-fill {{blightClass}}" style="width: {{pct}}%;"></div>
+        <span class="gm-blight-pct" title="{{blight}} / {{maxBlight}}">{{pct}}%</span>
+      </div>
+    </div>
+    {{#if hasSecondary}}
+    <div class="gm-blight-row gm-secondary-row">
+      <span class="gm-secondary-name">↳ {{secLabel}}</span>
+      <div class="gm-blight-bar-wrap">
+        <div class="gm-secondary-fill {{secBlightClass}}" style="width: {{secPct}}%;"></div>
+        <span class="gm-secondary-pct" title="{{secBlight}} / {{secMax}}">{{secPct}}%</span>
+      </div>
+    </div>
+    {{/if}}
+  </div>
+  {{/each}}
+</div>

@@ -1,0 +1,24 @@
+<form>
+  <h2>Blight Per Level</h2>
+  <p style="font-size: 0.85em; color: #888; margin-bottom: 8px;">
+    Override maximum blight per character level. Set to 0 to use the default scaling.
+  </p>
+
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 12px;">
+    {{#each levels}}
+    <div style="display: flex; align-items: center; gap: 6px;">
+      <label style="white-space: nowrap; min-width: 52px; font-size: 0.9em;">Lv {{level}}</label>
+      <input type="number" name="level-{{level}}" value="{{value}}" min="0" style="width: 100%;" />
+    </div>
+    {{/each}}
+  </div>
+
+  <div style="display: flex; justify-content: space-between; gap: 8px; margin-top: 14px;">
+    <button type="button" id="save-config" style="flex: 1;">
+      <i class="fas fa-save"></i> Save
+    </button>
+    <button type="button" id="restore-defaults" style="flex: 1;">
+      <i class="fas fa-undo"></i> Restore Defaults
+    </button>
+  </div>
+</form>

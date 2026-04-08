@@ -1,0 +1,20 @@
+# Normalise all text files to LF on commit (safe for a browser-only JS module)
+* text=auto eol=lf
+
+# ── Explicit text types ───────────────────────────────────────────────────────
+*.js    text eol=lf
+*.json  text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.md    text eol=lf
+
+# ── Binary — no diff, no line-ending conversion ───────────────────────────────
+# NEDB pack files are newline-delimited JSON but treated as binary so git
+# never attempts a text diff or CRLF conversion on them.
+packs/*.db binary
+
+# ── GitHub release archive exclusions ────────────────────────────────────────
+# Files useful for development/CI but not needed in a downloaded zip release.
+.gitattributes  export-ignore
+.gitignore      export-ignore
+.claude/        export-ignore

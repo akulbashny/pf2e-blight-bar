@@ -1,0 +1,58 @@
+<form style="display:flex;flex-direction:column;height:100%;">
+  <h2 style="margin-top:0;">Bolus Tier Configuration</h2>
+  <p style="font-size:0.85em;color:#888;margin-bottom:4px;">
+    Adjust stats for each bolus tier. Changes apply immediately to all future bolus uses.
+    Set <strong>Degrade Days</strong> to <strong>0</strong> to disable degradation for that tier.
+  </p>
+  <p style="font-size:0.82em;color:#b8860b;margin-bottom:10px;padding:6px 8px;background:rgba(184,134,11,0.1);border:1px solid rgba(184,134,11,0.3);border-radius:4px;">
+    <i class="fas fa-exclamation-triangle"></i>
+    <strong>Note:</strong> Item descriptions in the compendium are not updated automatically.
+    If you change tier stats, update the item descriptions manually in the compendium browser.
+  </p>
+
+  <div style="flex:1;overflow-y:auto;max-height:380px;border:1px solid #444;border-radius:4px;">
+    <table style="width:100%;border-collapse:collapse;font-size:0.9em;">
+      <thead style="position:sticky;top:0;background:#1a1a1a;z-index:1;">
+        <tr style="border-bottom:2px solid #555;text-align:left;">
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;white-space:nowrap;">Tier</th>
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;white-space:nowrap;">Blight −</th>
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;white-space:nowrap;">Floor</th>
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;white-space:nowrap;">Overuse DC</th>
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;white-space:nowrap;">Degrade (days)</th>
+          <th style="padding:6px 8px;color:#aaa;font-weight:normal;white-space:nowrap;">Cooldown (h)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each tiers}}
+        <tr style="border-bottom:1px solid #333;">
+          <td style="padding:5px 8px;white-space:nowrap;">{{name}}</td>
+          <td style="padding:5px 8px;">
+            <input type="number" name="reduction-{{tier}}" value="{{reduction}}" min="1" style="width:60px;" />
+          </td>
+          <td style="padding:5px 8px;">
+            <input type="number" name="floor-{{tier}}" value="{{floor}}" min="0" style="width:60px;" />
+          </td>
+          <td style="padding:5px 8px;">
+            <input type="number" name="dc-{{tier}}" value="{{dc}}" min="0" style="width:60px;" />
+          </td>
+          <td style="padding:5px 8px;">
+            <input type="number" name="degrade-{{tier}}" value="{{degradeDays}}" min="0" style="width:60px;" />
+          </td>
+          <td style="padding:5px 8px;">
+            <input type="number" name="cooldown-{{tier}}" value="{{cooldownHours}}" min="0" step="0.5" style="width:60px;" />
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;">
+    <button type="button" id="save-bolus-config" style="flex:1;">
+      <i class="fas fa-save"></i> Save
+    </button>
+    <button type="button" id="restore-bolus-defaults" style="flex:1;">
+      <i class="fas fa-undo"></i> Restore Defaults
+    </button>
+  </div>
+</form>

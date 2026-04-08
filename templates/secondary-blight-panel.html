@@ -1,0 +1,26 @@
+<div style="padding: 4px 0;">
+  <p style="font-size: 0.85em; color: #888; margin-bottom: 12px;">
+    Assign a secondary blight bar to individual players. Each bar has its own label and level values.
+  </p>
+
+  {{#each players}}
+  <div class="form-group" data-actor-id="{{actorId}}" style="justify-content: space-between; align-items: center; margin-bottom: 6px;">
+    <span style="flex: 1; font-weight: bold;">{{charName}}</span>
+    <span style="font-size: 0.8em; color: #888; margin-right: 10px;">{{playerName}}</span>
+    {{#if hasSecondary}}
+    <span style="font-size: 0.75em; color: #9b59b6; margin-right: 8px;">{{secLabel}}</span>
+    <button type="button" class="btn-secondary-config" style="flex-basis: auto;">
+      <i class="fas fa-cog"></i> Configure
+    </button>
+    {{else}}
+    <button type="button" class="btn-secondary-add" style="flex-basis: auto;">
+      <i class="fas fa-plus"></i> Add
+    </button>
+    {{/if}}
+  </div>
+  {{/each}}
+
+  {{#unless players}}
+  <p style="font-size: 0.85em; color: #888; font-style: italic;">No players found.</p>
+  {{/unless}}
+</div>
