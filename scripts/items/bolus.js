@@ -5,13 +5,14 @@ const COOLDOWN_TYPE    = "bolus-cooldown";
 const SECONDS_PER_DAY  = 86400;
 
 
-// Cooldown effect template — duration, start.value, and flags.expiresAt filled at runtime.
+// Cooldown effect template — name, description, duration, start.value, and
+// flags.expiresAt filled at runtime (i18n is not ready at module-import time).
 const COOLDOWN_EFFECT = {
-  name: "Bolus Cooldown",
+  name: "",
   type: "effect",
   img: "systems/pf2e/icons/default-icons/effect.svg",
   system: {
-    description: { value: "<p>Recently consumed a Bolus. Using another during the cooldown period requires a Fortitude save.</p>" },
+    description: { value: "" },
     level:    { value: 0 },
     traits:   { value: [], rarity: "common" },
     duration: { value: 8, unit: "hours", expiry: null, sustained: false },
@@ -57,7 +58,7 @@ export function registerBolusIntercept() {
 
       // Spoiled bolus — block entirely without consuming
       if (bolusFlags.tier === 0) {
-        ui.notifications.warn("This bolus has spoiled and cannot be consumed.");
+        ui.notifications.warn(game.i18n.localize("BLIGHTBAR.Bolus.SpoiledWarning"));
         bbLog(`consume: blocked — spoiled bolus`);
         return;
       }
@@ -100,13 +101,15 @@ export function registerBolusIntercept() {
         bbLog(`consume: blight ${currentBlight} → ${newBlight} (reduced ${reduced}, floor=${floor})`);
 
         const effectData = foundry.utils.deepClone(COOLDOWN_EFFECT);
+        effectData.name  = game.i18n.localize("BLIGHTBAR.Bolus.CooldownName");
+        effectData.system.description.value = game.i18n.localize("BLIGHTBAR.Bolus.CooldownDescription");
         effectData.system.start.value    = game.time.worldTime;
         effectData.system.duration.value = cooldownHours;
         effectData.flags[MOD].expiresAt  = game.time.worldTime + cooldownSeconds;
         await Item.create(effectData, { parent: actor });
         bbLog(`consume: cooldown effect created, expires at worldTime=${effectData.flags[MOD].expiresAt}`);
 
-        ui.notifications.info(`${actor.name}'s blight reduced by ${reduced} (${currentBlight} → ${newBlight}).`);
+        ui.notifications.info(game.i18n.format("BLIGHTBAR.Bolus.Reduced", { name: actor.name, reduced, from: currentBlight, to: newBlight }));
       }
 
       // Always consume the item regardless of overuse outcome
@@ -121,7 +124,7 @@ async function _handleOveruse(actor, dc, currentBlight) {
   bbLog(`overuse: rolling DC ${dc} Fortitude for ${actor.name} (current blight ${currentBlight})`);
 
   await ChatMessage.create({
-    content: `<strong>${actor.name}</strong> consumed a Bolus too soon and must roll a <strong>DC ${dc} Fortitude save</strong> to avoid backlash!`,
+    content: game.i18n.format("BLIGHTBAR.Chat.OverusePrompt", { name: actor.name, dc }),
     speaker: ChatMessage.getSpeaker({ actor }),
   });
 
@@ -139,13 +142,13 @@ async function _handleOveruse(actor, dc, currentBlight) {
     await actor.update({ "system.attributes.blight": currentBlight + 10 });
     bbLog(`overuse: crit fail — blight ${currentBlight} → ${currentBlight + 10}`);
     await ChatMessage.create({
-      content: `<strong>${actor.name}</strong> critically failed the bolus overuse Fortitude save! Blight +10 and risks permanent affliction.`,
+      content: game.i18n.format("BLIGHTBAR.Chat.OveruseCritFail", { name: actor.name }),
       speaker: ChatMessage.getSpeaker({ actor }),
     });
   } else if (degree === 1) {
     await actor.update({ "system.attributes.blight": currentBlight + 10 });
     bbLog(`overuse: fail — blight ${currentBlight} → ${currentBlight + 10}`);
-    ui.notifications.warn(`${actor.name} failed the bolus overuse save. Blight +10.`);
+    ui.notifications.warn(game.i18n.format("BLIGHTBAR.Bolus.OveruseFailed", { name: actor.name }));
   } else {
     bbLog(`overuse: success — no penalty`);
   }
@@ -193,6 +196,7 @@ function _bolusSheetHandler(app, html) {
       nextDegradeAt = now + degradeDays * SECONDS_PER_DAY;
       item.update({
         [`flags.${MOD}.bolus.nextDegradeAt`]: nextDegradeAt,
+        [`flags.${MOD}.bolus.degradeDays`]:   degradeDays,
         [`flags.${MOD}.bolus.originalTier`]:  bolusFlags.originalTier ?? bolusFlags.tier,
       });
       bbLog(`bolusTimeDisplay: lazy-init nextDegradeAt for "${item.name}" → ${nextDegradeAt}`);
@@ -209,38 +213,40 @@ function _bolusSheetHandler(app, html) {
       continue;
     }
 
-    // Avoid duplicate badges on re-renders
-    if (row.querySelector(".bb-degrade-timer")) continue;
-
-    // Try all known PF2E name element selectors
-    const nameEl = row.querySelector("h4.item-name")
-                ?? row.querySelector(".item-name h4")
-                ?? row.querySelector(".item-name a")
-                ?? row.querySelector(".item-name span")
-                ?? row.querySelector("a.item-name")
-                ?? row.querySelector("span.item-name")
-                ?? row.querySelector(".item-name")
-                ?? row.querySelector(".name")
-                ?? row.querySelector("h4")
-                ?? row.querySelector("a");
-    if (!nameEl) {
-      bbLog(`bolusTimeDisplay: no name element for "${item.name}" — row outer HTML: ${row.outerHTML.slice(0, 300)}`);
-      continue;
+    // Reuse the existing badge (re-render or live time refresh) or create one
+    let badge = row.querySelector(".bb-degrade-timer");
+    if (!badge) {
+      // Try all known PF2E name element selectors
+      const nameEl = row.querySelector("h4.item-name")
+                  ?? row.querySelector(".item-name h4")
+                  ?? row.querySelector(".item-name a")
+                  ?? row.querySelector(".item-name span")
+                  ?? row.querySelector("a.item-name")
+                  ?? row.querySelector("span.item-name")
+                  ?? row.querySelector(".item-name")
+                  ?? row.querySelector(".name")
+                  ?? row.querySelector("h4")
+                  ?? row.querySelector("a");
+      if (!nameEl) {
+        bbLog(`bolusTimeDisplay: no name element for "${item.name}" — row outer HTML: ${row.outerHTML.slice(0, 300)}`);
+        continue;
+      }
+      badge = document.createElement("span");
+      badge.className = "bb-degrade-timer";
+      nameEl.appendChild(badge);
     }
 
     const remaining = nextDegradeAt - now;
-    const badge     = document.createElement("span");
-    badge.className = "bb-degrade-timer";
     if (remaining > 0) {
       badge.textContent = `⌛ ${_formatDuration(remaining)}`;
-      badge.title       = `Degrades in ${_formatDuration(remaining)}`;
+      badge.title       = game.i18n.format("BLIGHTBAR.Bolus.DegradesIn", { duration: _formatDuration(remaining) });
+      badge.classList.remove("bb-degrade-imminent");
     } else {
-      badge.textContent = "⌛ Spoiling…";
-      badge.title       = "Will degrade on next time advance";
+      badge.textContent = `⌛ ${game.i18n.localize("BLIGHTBAR.Bolus.Spoiling")}`;
+      badge.title       = game.i18n.localize("BLIGHTBAR.Bolus.SpoilingTooltip");
       badge.classList.add("bb-degrade-imminent");
     }
-    nameEl.appendChild(badge);
-    bbLog(`bolusTimeDisplay: badge added to "${item.name}" (${remaining > 0 ? _formatDuration(remaining) : "imminent"})`);
+    bbLog(`bolusTimeDisplay: badge set on "${item.name}" (${remaining > 0 ? _formatDuration(remaining) : "imminent"})`);
   }
 }
 
@@ -249,6 +255,19 @@ export function registerBolusTimeDisplay() {
   for (const hook of ["renderActorSheet", "renderCharacterSheetPF2e", "renderNPCSheetPF2e"]) {
     Hooks.on(hook, _bolusSheetHandler);
   }
+
+  // Sheets don't re-render on time advance — refresh badges on every open
+  // actor sheet (both AppV1 and AppV2 registries) so countdowns stay current.
+  Hooks.on("updateWorldTime", () => {
+    const openApps = [
+      ...Object.values(ui.windows),
+      ...foundry.applications.instances.values(),
+    ];
+    for (const app of openApps) {
+      const doc = app.actor ?? app.document;
+      if (doc?.documentName === "Actor" && app.element) _bolusSheetHandler(app, app.element);
+    }
+  });
 }
 
 // ── Degradation ───────────────────────────────────────────────────────────────
@@ -296,35 +315,40 @@ async function _checkAllDegradation(worldTime) {
     console.warn("[Blight Bar] pf2e-blight-bar-items compendium not found — bolus degradation skipped.");
     return;
   }
+  const index = await pack.getIndex();
 
   let checked = 0;
+  // All actor types — boluses spoil in party stashes, loot actors, and NPC
+  // inventories just as they do on character sheets.
   for (const actor of game.actors) {
-    if (actor.type !== "character") continue;
     for (const item of [...actor.items]) {
       if (item.type !== "consumable") continue;
       const bolusFlags = item.flags?.[MOD]?.bolus;
       if (!bolusFlags) continue;
+      if (bolusFlags.tier === 0) continue; // spoiled — nothing further to degrade to
       const nextDegradeAt = bolusFlags.nextDegradeAt ?? 0;
       if (nextDegradeAt === 0) continue; // 0 = sentinel "not yet initialised"
       checked++;
       bbLog(`degradation check: ${actor.name} "${item.name}" nextDegradeAt=${nextDegradeAt} worldTime=${worldTime} — ${worldTime >= nextDegradeAt ? "DEGRADING" : "not yet"}`);
       if (worldTime >= nextDegradeAt) {
-        await _degradeItem(actor, item, bolusFlags, pack, worldTime);
+        await _degradeItem(actor, item, bolusFlags, pack, index, worldTime);
       }
     }
   }
   if (checked > 0) bbLog(`degradation check complete: ${checked} bolus item(s) checked`);
 }
 
-async function _degradeItem(actor, item, bolusFlags, pack, worldTime) {
-  const currentTier = bolusFlags.tier;
-  const degradeDays = bolusFlags.degradeDays ?? 7;
+async function _degradeItem(actor, item, bolusFlags, pack, index, worldTime) {
+  const currentTier  = bolusFlags.tier;
+  const newTier      = currentTier - 1;
   const originalTier = bolusFlags.originalTier ?? currentTier;
+  // The replacement item degrades at the NEW tier's configured rate, not the
+  // rate the old tier happened to carry.
+  const degradeDays  = getTierConfig(newTier)?.degradeDays ?? bolusFlags.degradeDays ?? 7;
 
-  const index      = await pack.getIndex();
   const targetName = currentTier <= 1
     ? "Bolus (Spoiled)"
-    : `Bolus (Tier ${toRoman(currentTier - 1)})`;
+    : `Bolus (Tier ${toRoman(newTier)})`;
 
   const entry = index.find(e => e.name === targetName);
   if (!entry) {
@@ -335,14 +359,17 @@ async function _degradeItem(actor, item, bolusFlags, pack, worldTime) {
   const doc         = await pack.getDocument(entry._id);
   const newItemData = doc.toObject();
 
-  if (currentTier > 1) {
+  if (degradeDays > 0) {
+    // Spoiled items (newTier 0) carry the timer flags too: nothing reads them
+    // for further degradation, but they encode when the item spoiled and what
+    // it was, so a time rewind can restore it to Tier I.
     const nextDegrade = worldTime + degradeDays * SECONDS_PER_DAY;
     foundry.utils.setProperty(newItemData, `flags.${MOD}.bolus.nextDegradeAt`, nextDegrade);
     foundry.utils.setProperty(newItemData, `flags.${MOD}.bolus.degradeDays`,   degradeDays);
     foundry.utils.setProperty(newItemData, `flags.${MOD}.bolus.originalTier`,  originalTier);
     bbLog(`degradeItem: ${actor.name} "${item.name}" → "${targetName}" (next degrade at ${nextDegrade}, originalTier=${originalTier})`);
   } else {
-    bbLog(`degradeItem: ${actor.name} "${item.name}" → Spoiled (no further degradation)`);
+    bbLog(`degradeItem: ${actor.name} "${item.name}" → "${targetName}" (non-degrading — no timer)`);
   }
 
   try {
@@ -359,14 +386,17 @@ async function _degradeItem(actor, item, bolusFlags, pack, worldTime) {
 async function _checkAllUpgrades(worldTime) {
   const pack = game.packs.get(`${MOD}.pf2e-blight-bar-items`);
   if (!pack) return;
+  const index = await pack.getIndex();
 
   let checked = 0;
+  // Mirrors _checkAllDegradation: restoration covers every actor type too.
   for (const actor of game.actors) {
-    if (actor.type !== "character") continue;
     for (const item of [...actor.items]) {
       if (item.type !== "consumable") continue;
+      // Spoiled items (tier 0) participate too: ones spoiled by degradation
+      // carry timer flags and can be restored to Tier I by a rewind.
       const bolusFlags = item.flags?.[MOD]?.bolus;
-      if (!bolusFlags || bolusFlags.tier === 0) continue;
+      if (!bolusFlags) continue;
 
       const nextDegradeAt = bolusFlags.nextDegradeAt ?? 0;
       if (nextDegradeAt === 0) continue;                  // un-initialised or non-degrading
@@ -374,29 +404,36 @@ async function _checkAllUpgrades(worldTime) {
       const degradeDays = bolusFlags.degradeDays ?? 0;
       if (degradeDays === 0) continue;                    // non-degrading tier — never restore
 
-      const originalTier = bolusFlags.originalTier ?? bolusFlags.tier;
-      if (bolusFlags.tier >= originalTier) continue;      // already at original tier
-
-      // degradedAt = the worldTime at which this item was created from the tier above
-      const degradedAt = nextDegradeAt - degradeDays * SECONDS_PER_DAY;
-
       checked++;
-      bbLog(`upgradeCheck: ${actor.name} "${item.name}" degradedAt=${degradedAt} worldTime=${worldTime} — ${worldTime < degradedAt ? "RESTORING" : "not needed"}`);
 
-      if (worldTime < degradedAt) {
-        await _upgradeItem(actor, item, bolusFlags, pack, degradedAt, worldTime);
+      const originalTier = bolusFlags.originalTier ?? bolusFlags.tier;
+      if (bolusFlags.tier < originalTier) {
+        // degradedAt = the worldTime at which this item was created from the tier above
+        const degradedAt = nextDegradeAt - degradeDays * SECONDS_PER_DAY;
+        bbLog(`upgradeCheck: ${actor.name} "${item.name}" degradedAt=${degradedAt} worldTime=${worldTime} — ${worldTime < degradedAt ? "RESTORING" : "not needed"}`);
+        if (worldTime < degradedAt) {
+          await _upgradeItem(actor, item, bolusFlags, pack, index, degradedAt, worldTime);
+          continue;
+        }
+      }
+
+      // Cap: rewinding time must never leave a bolus with more remaining time
+      // than a freshly created one of its tier.
+      const maxNextDegradeAt = worldTime + degradeDays * SECONDS_PER_DAY;
+      if (nextDegradeAt > maxNextDegradeAt) {
+        bbLog(`upgradeCheck: ${actor.name} "${item.name}" timer exceeds tier max after rewind — capping ${nextDegradeAt} → ${maxNextDegradeAt}`);
+        await item.update({ [`flags.${MOD}.bolus.nextDegradeAt`]: maxNextDegradeAt });
       }
     }
   }
   if (checked > 0) bbLog(`upgrade check complete: ${checked} bolus item(s) checked`);
 }
 
-async function _upgradeItem(actor, item, bolusFlags, pack, restoredNextDegradeAt, worldTime) {
+async function _upgradeItem(actor, item, bolusFlags, pack, index, restoredNextDegradeAt, worldTime) {
   const currentTier  = bolusFlags.tier;
   const originalTier = bolusFlags.originalTier ?? currentTier;
   const targetTier   = Math.min(currentTier + 1, originalTier);
 
-  const index      = await pack.getIndex();
   const targetName = `Bolus (Tier ${toRoman(targetTier)})`;
   const entry      = index.find(e => e.name === targetName);
   if (!entry) {

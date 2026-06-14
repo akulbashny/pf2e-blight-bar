@@ -1,0 +1,21 @@
+{
+  "_id": "blightBarMacro01",
+  "name": "Register Blight Damage Types",
+  "type": "script",
+  "img": "icons/magic/unholy/hand-marked-pink.webp",
+  "command": "const DAMAGE_TYPES = [\n  { label: \"Blight\",         category: null, icon: \"fa-circle-radiation\" },\n  { label: \"Blight Healing\", category: null, icon: \"fa-circle-radiation\" },\n];\nconst SETTING_KEY = \"homebrew.damageTypes\";\n\nlet current;\ntry {\n  current = game.settings.get(\"pf2e\", SETTING_KEY) ?? [];\n} catch (e) {\n  ui.notifications.error(\"Blight Bar: Could not read homebrew.damageTypes — is PF2E active?\");\n  return;\n}\n\nconst existingLabels = new Set(current.map(t => t.label));\nconst updated = [...current];\nlet totalAdded = 0;\nfor (const type of DAMAGE_TYPES) {\n  if (!existingLabels.has(type.label)) {\n    updated.push(type);\n    existingLabels.add(type.label);\n    totalAdded++;\n  }\n}\nif (totalAdded > 0) {\n  await game.settings.set(\"pf2e\", SETTING_KEY, updated);\n  ui.notifications.info(`Blight Bar: Added ${totalAdded} homebrew damage type(s). Reload the page to apply.`);\n} else {\n  ui.notifications.info(\"Blight Bar: Blight damage types already registered.\");\n}",
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "coreVersion": "13",
+    "systemId": "pf2e",
+    "systemVersion": "7.0.0",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  }
+}

@@ -15,13 +15,11 @@ yarn-error.log*
 dist/
 
 # ── Foundry runtime artefacts ────────────────────────────────────────────────
-# Foundry v13 auto-migrates NEDB .db files to LevelDB directories on first load.
-# These directories must NOT be committed — they live on the server only.
-packs/*/
-
-# NEDB lock / temp files created while Foundry is running
-packs/*.db~
-packs/*.lock
+# LevelDB pack directories ARE committed (built from packs/src/), but their
+# volatile bookkeeping files are recreated on every open — keep those out.
+packs/*/LOCK
+packs/*/LOG
+packs/*/LOG.old
 
 # ── Claude Code session data ──────────────────────────────────────────────────
 .claude/

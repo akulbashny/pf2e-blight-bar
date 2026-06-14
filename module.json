@@ -1,7 +1,7 @@
 {
   "id": "pf2e-blight-bar",
   "title": "PF2E Blight Bar",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Tracks blight corruption for PF2E with animated bars, damage interception, consumable boluses, and per-player configuration.",
   "authors": [
     {
@@ -10,15 +10,19 @@
   ],
   "compatibility": {
     "minimum": "13",
-    "verified": "13"
+    "verified": "14"
   },
   "styles": ["styles/blight-bar.css"],
   "esmodules": ["scripts/main.js"],
+  "languages": [
+    { "lang": "en", "name": "English", "path": "lang/en.json" },
+    { "lang": "de", "name": "Deutsch", "path": "lang/de.json" }
+  ],
   "packs": [
     {
       "name": "pf2e-blight-bar-macros",
       "label": "Blight Bar Macros",
-      "path": "packs/pf2e-blight-bar-macros.db",
+      "path": "packs/pf2e-blight-bar-macros",
       "type": "Macro",
       "system": "pf2e",
       "private": true
@@ -26,7 +30,7 @@
     {
       "name": "pf2e-blight-bar-items",
       "label": "Blight Bar Items",
-      "path": "packs/pf2e-blight-bar-items.db",
+      "path": "packs/pf2e-blight-bar-items",
       "type": "Item",
       "system": "pf2e"
     }
@@ -47,7 +51,11 @@
       }
     ]
   },
-  "manifest": "https://raw.githubusercontent.com/sylicilat/pf2e-blight-bar/main/module.json",
+  "url": "https://github.com/sylicilat/pf2e-blight-bar",
+  "readme": "https://github.com/sylicilat/pf2e-blight-bar/blob/main/README.md",
+  "changelog": "https://github.com/sylicilat/pf2e-blight-bar/blob/main/CHANGELOG.md",
+  "bugs": "https://github.com/sylicilat/pf2e-blight-bar/issues",
+  "manifest": "https://github.com/sylicilat/pf2e-blight-bar/releases/latest/download/module.json",
   "download": "https://github.com/sylicilat/pf2e-blight-bar/releases/latest/download/pf2e-blight-bar.zip",
   "socket": true
 }

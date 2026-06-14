@@ -6,6 +6,20 @@ A FoundryVTT module for the **Pathfinder 2e** system that tracks blight corrupti
 
 **Requires:** Foundry VTT v13+, PF2E system v6+, [libWrapper](https://foundryvtt.com/packages/lib-wrapper) v1.12+
 
+**Languages:** English, Deutsch. Translations live in [lang/](lang/) — contributions welcome.
+
+See the [Changelog](CHANGELOG.md) for release history.
+
+## Installation
+
+In Foundry VTT, go to **Add-on Modules → Install Module** and paste this manifest URL:
+
+```
+https://github.com/sylicilat/pf2e-blight-bar/releases/latest/download/module.json
+```
+
+Then enable **PF2E Blight Bar** in your world's module settings. Make sure [libWrapper](https://foundryvtt.com/packages/lib-wrapper) is also installed and active.
+
 ---
 
 ## Table of Contents
@@ -117,7 +131,7 @@ If a roll contains both regular damage and blight damage, the chat card shows:
 
 ### Undo support
 
-PF2E's standard "undo damage" button on damage-taken chat cards fully reverses blight changes alongside HP. Blight records are linked to their originating messages by reference, so out-of-order undos (undoing an earlier application before a later one) work correctly. The chat card gains a second annotation line: `↳ Reversed: X Blight restored`.
+PF2E's standard "undo damage" button on damage-taken chat cards fully reverses blight changes alongside HP. Blight records are stored on their originating messages, so out-of-order undos (undoing an earlier application before a later one) work correctly — even after a page reload. The chat card gains a second annotation line: `↳ Reversed: X Blight restored`.
 
 ---
 
@@ -163,7 +177,7 @@ If the character already has an active cooldown effect when a bolus is consumed:
 
 ### Degradation
 
-Every bolus in an actor's inventory has an internal timer tracking when it will degrade to the next lower tier.
+Every bolus in an actor's inventory has an internal timer tracking when it will degrade to the next lower tier. This applies to every inventory — character sheets, the party stash, loot actors, and NPCs alike; parking a bolus elsewhere does not pause spoilage.
 
 ![Inventory view showing the degradation countdown badge next to a bolus name](docs/screenshots/bolus-timer-badge.png)
 
@@ -237,7 +251,7 @@ Lists all players with assigned characters. For each character, the GM can assig
 - **Label** — the name shown above the secondary bar (e.g. "Radiance Corruption").
 - **Maximum per level** — custom blight cap for each of the 20 character levels (defaults to the same table as the primary bar).
 
-Enabling a secondary bar requires a Foundry reload.
+Changes apply live on all connected clients — no reload required.
 
 ### Configure Boluses
 
@@ -341,11 +355,12 @@ The **Register Blight Damage Types** macro has not been run, or the roll does no
 **libWrapper is not installed.**  
 Damage interception and bolus overuse both depend on libWrapper. Install it from the FoundryVTT package installer. The module will load without it but those features will be silently disabled.
 
-**After installing the module, compendium entries show duplicate items.**  
-Foundry v13 auto-migrates NEDB `.db` files to LevelDB directories on first load. If both the `.db` file and the generated directory exist simultaneously, entries appear twice. Delete the generated `packs/pf2e-blight-bar-items/` and `packs/pf2e-blight-bar-macros/` directories from the module folder on the server, then reload.
+**Chat annotations are missing when a player applies damage.**  
+Players usually don't own the damage-taken chat message, so the breakdown line and undo record are routed through the GM's client over the module socket. A GM must be logged in at the time the player applies the damage; otherwise the annotation and undo tracking for that hit are lost.
+
+**Compendium entries show duplicate items (installs older than 1.1.0).**  
+Versions before 1.1.0 shipped legacy NEDB `.db` packs, which Foundry v13 auto-migrated to LevelDB directories on first load — if both existed simultaneously, entries appeared twice. Since 1.1.0 the module ships native LevelDB packs and this cannot happen. If you upgraded from an older version and still see duplicates, delete any leftover `packs/*.db` files from the module folder on the server, then reload.
 
 ## 9. Known Issues
 
-Some settings don't auto reload, reload manually after settings changes to be sure they applied.
-
-Damage popup over the Token shows combined Blight and normal Damage, I have not yet figured out how to fix it.
+None currently. If the damage popup over a token shows the combined blight + normal total again, please open an issue — and note whether the RPG Damage Numbers module is active, since it restyles the same popup.

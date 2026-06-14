@@ -5,7 +5,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 export class SecondaryBlightPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "secondary-blight-panel",
-    window: { title: "Secondary Blight Bars", resizable: false },
+    window: { title: "BLIGHTBAR.SecondaryPanel.Title", resizable: false },
     position: { width: 380 },
   };
 

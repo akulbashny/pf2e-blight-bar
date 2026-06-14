@@ -1,0 +1,146 @@
+{
+  "BLIGHTBAR": {
+    "Settings": {
+      "Debug": {
+        "Name": "Debug Logging",
+        "Hint": "Log verbose Blight Bar diagnostics to the browser console."
+      },
+      "Popup": {
+        "Name": "Blight Damage Popup",
+        "Hint": "Show a scrolling number over the token when blight damage is applied or reversed."
+      },
+      "PopupColor": {
+        "Name": "Blight Color",
+        "Hint": "Color of the scrolling blight number over the token and the blight total on damage chat cards."
+      },
+      "LevelsMenu": {
+        "Name": "Configure Blight Levels",
+        "Hint": "Set maximum blight per character level (GM only)."
+      },
+      "SecondaryMenu": {
+        "Name": "Secondary Blight Bars",
+        "Hint": "Assign a secondary blight bar to individual players (GM only)."
+      },
+      "BolusMenu": {
+        "Name": "Configure Boluses",
+        "Hint": "Adjust bolus tier stats (reduction, floor, overuse DC, degradation). Set Degrade Days to 0 to disable degradation (GM only)."
+      },
+      "EyeMenu": {
+        "Name": "Configure Eyes",
+        "Hint": "Set the number, position, blink timing, and activation threshold of the eyes on the blight bar (GM only)."
+      },
+      "PlayerMenu": {
+        "Name": "Blight Bar",
+        "Hint": "Personalise your blight bar: position and eye visibility."
+      }
+    },
+    "Common": {
+      "Save": "Save",
+      "RestoreDefaults": "Restore Defaults",
+      "Add": "Add",
+      "Configure": "Configure",
+      "Remove": "Remove"
+    },
+    "Bar": {
+      "Label": "{pct}% BLIGHT",
+      "Tooltip": "{current} / {max} Blight",
+      "TooltipSecondary": "{current} / {max} {label}"
+    },
+    "GmPanel": {
+      "Header": "BLIGHT"
+    },
+    "Chat": {
+      "HP": "HP",
+      "Blight": "Blight",
+      "Damage": "Damage",
+      "From": "from {source}",
+      "UnknownSource": "unknown source",
+      "Reversed": "Reversed: <strong>{amount}</strong> Blight restored",
+      "OverusePrompt": "<strong>{name}</strong> consumed a Bolus too soon and must roll a <strong>DC {dc} Fortitude save</strong> to avoid backlash!",
+      "OveruseCritFail": "<strong>{name}</strong> critically failed the bolus overuse Fortitude save! Blight +10 and risks permanent affliction."
+    },
+    "Bolus": {
+      "CooldownName": "Bolus Cooldown",
+      "CooldownDescription": "<p>Recently consumed a Bolus. Using another during the cooldown period requires a Fortitude save.</p>",
+      "SpoiledWarning": "This bolus has spoiled and cannot be consumed.",
+      "Reduced": "{name}'s blight reduced by {reduced} ({from} → {to}).",
+      "OveruseFailed": "{name} failed the bolus overuse save. Blight +10.",
+      "DegradesIn": "Degrades in {duration}",
+      "Spoiling": "Spoiling…",
+      "SpoilingTooltip": "Will degrade on next time advance"
+    },
+    "Transfer": {
+      "NoSecondary": "No secondary blight bar configured for {name}.",
+      "NotEnoughPrimary": "Not enough blight to transfer. You have {current}, trying to transfer {amount}.",
+      "NotEnoughSecondary": "Not enough blight in \"{label}\". It has {current}, trying to transfer {amount}.",
+      "OverflowSecondary": "\"{label}\" would overflow ({current} + {amount} > {max}).",
+      "OverflowPrimary": "Your blight bar would overflow ({current} + {amount} > {max})."
+    },
+    "LevelsConfig": {
+      "Title": "Configure Blight Levels",
+      "Heading": "Blight Per Level",
+      "Hint": "Override maximum blight per character level. Set to 0 to use the default scaling.",
+      "Level": "Lv {level}",
+      "Saved": "Blight level configuration saved.",
+      "Reset": "Blight level overrides reset to defaults."
+    },
+    "PlayerSettings": {
+      "Title": "Blight Bar",
+      "Heading": "Blight Bar",
+      "DisableBlink": "Disable eye blinking",
+      "DisableEyes": "Disable eyes",
+      "ResetPosition": "Reset Position",
+      "ShowBar": "Show Blight Bar",
+      "NoInstance": "No blight bar instance found.",
+      "PositionReset": "Position reset.",
+      "Shown": "Blight bar shown."
+    },
+    "SecondaryPanel": {
+      "Title": "Secondary Blight Bars",
+      "Hint": "Assign a secondary blight bar to individual players. Each bar has its own label and level values.",
+      "NoPlayers": "No players found."
+    },
+    "SecondaryConfig": {
+      "Title": "Secondary Blight Bar",
+      "BarLabel": "Bar Label",
+      "Placeholder": "e.g. Cursed Rune",
+      "Heading": "Blight Per Level",
+      "Hint": "Maximum blight per character level. Set to 0 to use the default scaling.",
+      "Saved": "Secondary blight bar saved for {name}.",
+      "Removed": "Secondary blight bar removed for {name}."
+    },
+    "BolusConfig": {
+      "Title": "Configure Bolus Tiers",
+      "Heading": "Bolus Tier Configuration",
+      "Hint": "Adjust stats for each bolus tier. Changes apply immediately to all future bolus uses. Set <strong>Degrade Days</strong> to <strong>0</strong> to disable degradation for that tier.",
+      "Note": "<strong>Note:</strong> Item descriptions in the compendium are not updated automatically. If you change tier stats, update the item descriptions manually in the compendium browser.",
+      "ColTier": "Tier",
+      "ColReduction": "Blight −",
+      "ColFloor": "Floor",
+      "ColDC": "Overuse DC",
+      "ColDegrade": "Degrade (days)",
+      "ColCooldown": "Cooldown (h)",
+      "Saved": "Bolus configuration saved.",
+      "Reset": "Bolus configuration reset to defaults."
+    },
+    "EyeConfig": {
+      "Title": "Configure Eyes",
+      "Hint": "Configure the eyes that appear on the blight bar. Each eye activates when blight reaches its threshold. Position is in pixels within the 300×90 bar container (bar fill sits at top: 25px, height: 40px).",
+      "Hint2": "Changes apply to all connected players immediately after saving.",
+      "ColLeft": "Left (px)",
+      "ColLeftTooltip": "Left offset in px from bar left edge",
+      "ColTop": "Top (px)",
+      "ColTopTooltip": "Top offset in px from bar container top",
+      "ColBlink": "Blink (s)",
+      "ColBlinkTooltip": "Blink animation cycle duration in seconds",
+      "ColDelay": "Delay (s)",
+      "ColDelayTooltip": "Blink animation start delay in seconds",
+      "ColThreshold": "Threshold (%)",
+      "ColThresholdTooltip": "Blight percentage at which this eye appears",
+      "AddEye": "Add Eye",
+      "RemoveEye": "Remove this eye",
+      "Saved": "Eye configuration saved. Re-rendering blight bars.",
+      "Reset": "Eye configuration reset to defaults."
+    }
+  }
+}

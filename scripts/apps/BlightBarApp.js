@@ -111,6 +111,9 @@ export class BlightBarApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const onMove = (mv) => {
         el.style.left = `${startLeft + mv.clientX - startX}px`;
         el.style.top  = `${startTop  + mv.clientY - startY}px`;
+        // Eye centers are cached from screen coordinates — refresh while moving
+        // so the eyes keep tracking the cursor from their new position.
+        this._updateEyeCenters?.();
       };
       const onUp = () => {
         document.removeEventListener("mousemove", onMove);
@@ -146,8 +149,11 @@ export class BlightBarApp extends HandlebarsApplicationMixin(ApplicationV2) {
     };
 
     this._mouseMoveHandler = (e) => {
+      // This runs on every document mousemove — bail when no eye is visible.
+      if (el.classList.contains("bb-no-eyes")) return;
       const mx = e.clientX, my = e.clientY;
       for (const { el: eyeEl, cx, cy } of eyeCenters) {
+        if (!eyeEl.classList.contains("on")) continue;
         const a  = Math.atan2(my - cy, mx - cx);
         const R  = 3;
         const nx = (25 + Math.cos(a) * R).toFixed(2);
@@ -208,8 +214,8 @@ export class BlightBarApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const label = el.querySelector(".lbl-pct");
     const wrap  = el.querySelector(".blight-bar-wrap");
     if (fill)  { fill.style.width = `${pct}%`; fill.className = `bar-fill ${cls}`; }
-    if (label) label.textContent = `${pct}% BLIGHT`;
-    if (wrap)  wrap.title = `${blight} / ${max} Blight`;
+    if (label) label.textContent = game.i18n.format("BLIGHTBAR.Bar.Label", { pct });
+    if (wrap)  wrap.title = game.i18n.format("BLIGHTBAR.Bar.Tooltip", { current: blight, max });
 
     const eyeConfig = game.settings.get(MOD, "blight-bar-eye-config") ?? DEFAULT_EYE_CONFIG;
     for (let i = 0; i < eyeConfig.length; i++) {
@@ -232,6 +238,6 @@ export class BlightBarApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const secWrap  = el.querySelector(".secondary-blight-wrap");
     if (secFill)  { secFill.style.width = `${secPct}%`; secFill.className = `secondary-blight-fill ${secCls}`; }
     if (secLabel) secLabel.textContent = `${secPct}%`;
-    if (secWrap)  secWrap.title = `${secBlight} / ${secMax} ${config.label}`;
+    if (secWrap)  secWrap.title = game.i18n.format("BLIGHTBAR.Bar.TooltipSecondary", { current: secBlight, max: secMax, label: config.label });
   }
 }

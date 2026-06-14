@@ -9,9 +9,17 @@
 *.md    text eol=lf
 
 # ── Binary — no diff, no line-ending conversion ───────────────────────────────
-# NEDB pack files are newline-delimited JSON but treated as binary so git
-# never attempts a text diff or CRLF conversion on them.
-packs/*.db binary
+# LevelDB pack databases. The diffable source of truth is packs/src/*.json;
+# these built files must never get text diffs or CRLF conversion.
+packs/pf2e-blight-bar-macros/** binary
+packs/pf2e-blight-bar-items/** binary
+
+# Pack JSON sources are needed for development only, not in a release zip.
+packs/src/ export-ignore
+
+# Development-only — excluded from `git archive` exports.
+.github/        export-ignore
+docs/           export-ignore
 
 # ── GitHub release archive exclusions ────────────────────────────────────────
 # Files useful for development/CI but not needed in a downloaded zip release.

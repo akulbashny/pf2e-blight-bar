@@ -1,0 +1,66 @@
+{
+  "_id": "blightBarItem010",
+  "name": "Bolus (Tier X)",
+  "type": "consumable",
+  "img": "systems/pf2e/icons/default-icons/consumable.svg",
+  "system": {
+    "description": {
+      "value": "<p>The finest medicinal compound that reduces blight corruption.</p><p><strong>Effect:</strong> Reduces blight by 100, but never below 5.</p><p><strong>Cooldown:</strong> Cannot be used again within 8 hours. A second use within that window forces a <strong>DC 40 Fortitude save</strong>.</p><p><strong>Overuse — Failure:</strong> +10 blight immediately.<br><strong>Overuse — Critical Failure:</strong> +10 blight and risk of permanent affliction.</p><p><em>Degrades after 30 days in your possession.</em></p>"
+    },
+    "quantity": 1,
+    "weight": {
+      "value": "L"
+    },
+    "price": {
+      "value": {
+        "gp": 400
+      }
+    },
+    "level": {
+      "value": 19
+    },
+    "traits": {
+      "value": [
+        "alchemical",
+        "consumable",
+        "healing"
+      ],
+      "rarity": "rare"
+    },
+    "consumableType": {
+      "value": "other"
+    },
+    "uses": {
+      "value": 1,
+      "max": 1,
+      "autoDestroy": true
+    },
+    "rules": [],
+    "slug": "bolus-tier-x",
+    "source": {
+      "value": "Blight Bar"
+    }
+  },
+  "flags": {
+    "pf2e-blight-bar": {
+      "bolus": {
+        "tier": 10,
+        "reduction": 100,
+        "floor": 5,
+        "dc": 40,
+        "degradeDays": 30,
+        "nextDegradeAt": 0
+      }
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "coreVersion": "13",
+    "systemId": "pf2e",
+    "systemVersion": "7.0.0",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  }
+}

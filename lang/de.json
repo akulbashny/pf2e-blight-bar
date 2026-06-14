@@ -1,0 +1,146 @@
+{
+  "BLIGHTBAR": {
+    "Settings": {
+      "Debug": {
+        "Name": "Debug-Protokollierung",
+        "Hint": "Ausführliche Blight-Bar-Diagnosen in der Browserkonsole protokollieren."
+      },
+      "Popup": {
+        "Name": "Blight-Schadensanzeige",
+        "Hint": "Zeigt eine Laufzahl über dem Token, wenn Blight-Schaden angewendet oder rückgängig gemacht wird."
+      },
+      "PopupColor": {
+        "Name": "Blight-Farbe",
+        "Hint": "Farbe der Blight-Laufzahl über dem Token und der Blight-Summe auf Schadenskarten im Chat."
+      },
+      "LevelsMenu": {
+        "Name": "Blight-Stufen konfigurieren",
+        "Hint": "Maximales Blight pro Charakterstufe festlegen (nur SL)."
+      },
+      "SecondaryMenu": {
+        "Name": "Sekundäre Blight-Leisten",
+        "Hint": "Einzelnen Spielern eine sekundäre Blight-Leiste zuweisen (nur SL)."
+      },
+      "BolusMenu": {
+        "Name": "Boli konfigurieren",
+        "Hint": "Boluswerte je Stufe anpassen (Reduktion, Untergrenze, Überdosis-SG, Verfall). Verfallstage auf 0 setzen, um den Verfall zu deaktivieren (nur SL)."
+      },
+      "EyeMenu": {
+        "Name": "Augen konfigurieren",
+        "Hint": "Anzahl, Position, Blinzelrhythmus und Aktivierungsschwelle der Augen auf der Blight-Leiste festlegen (nur SL)."
+      },
+      "PlayerMenu": {
+        "Name": "Blight-Leiste",
+        "Hint": "Deine Blight-Leiste anpassen: Position und Sichtbarkeit der Augen."
+      }
+    },
+    "Common": {
+      "Save": "Speichern",
+      "RestoreDefaults": "Standard wiederherstellen",
+      "Add": "Hinzufügen",
+      "Configure": "Konfigurieren",
+      "Remove": "Entfernen"
+    },
+    "Bar": {
+      "Label": "{pct}% BLIGHT",
+      "Tooltip": "{current} / {max} Blight",
+      "TooltipSecondary": "{current} / {max} {label}"
+    },
+    "GmPanel": {
+      "Header": "BLIGHT"
+    },
+    "Chat": {
+      "HP": "TP",
+      "Blight": "Blight",
+      "Damage": "Schaden",
+      "From": "durch {source}",
+      "UnknownSource": "unbekannte Quelle",
+      "Reversed": "Rückgängig: <strong>{amount}</strong> Blight wiederhergestellt",
+      "OverusePrompt": "<strong>{name}</strong> hat zu früh einen weiteren Bolus eingenommen und muss einen <strong>Zähigkeitswurf gegen SG {dc}</strong> ablegen, um die Nebenwirkungen zu vermeiden!",
+      "OveruseCritFail": "<strong>{name}</strong> hat den Zähigkeitswurf gegen die Bolus-Überdosis kritisch verpatzt! Blight +10 und Gefahr einer dauerhaften Beeinträchtigung."
+    },
+    "Bolus": {
+      "CooldownName": "Bolus-Abklingzeit",
+      "CooldownDescription": "<p>Hat kürzlich einen Bolus eingenommen. Ein weiterer Bolus während der Abklingzeit erfordert einen Zähigkeitswurf.</p>",
+      "SpoiledWarning": "Dieser Bolus ist verdorben und kann nicht eingenommen werden.",
+      "Reduced": "Blight von {name} um {reduced} reduziert ({from} → {to}).",
+      "OveruseFailed": "{name} hat den Wurf gegen die Bolus-Überdosis nicht geschafft. Blight +10.",
+      "DegradesIn": "Verfällt in {duration}",
+      "Spoiling": "Verdirbt…",
+      "SpoilingTooltip": "Verfällt beim nächsten Zeitfortschritt"
+    },
+    "Transfer": {
+      "NoSecondary": "Für {name} ist keine sekundäre Blight-Leiste konfiguriert.",
+      "NotEnoughPrimary": "Nicht genug Blight zum Übertragen. Vorhanden: {current}, angefordert: {amount}.",
+      "NotEnoughSecondary": "Nicht genug Blight in \"{label}\". Vorhanden: {current}, angefordert: {amount}.",
+      "OverflowSecondary": "\"{label}\" würde überlaufen ({current} + {amount} > {max}).",
+      "OverflowPrimary": "Deine Blight-Leiste würde überlaufen ({current} + {amount} > {max})."
+    },
+    "LevelsConfig": {
+      "Title": "Blight-Stufen konfigurieren",
+      "Heading": "Blight pro Stufe",
+      "Hint": "Maximales Blight pro Charakterstufe überschreiben. 0 verwendet die Standardskalierung.",
+      "Level": "St. {level}",
+      "Saved": "Blight-Stufenkonfiguration gespeichert.",
+      "Reset": "Blight-Stufen auf Standard zurückgesetzt."
+    },
+    "PlayerSettings": {
+      "Title": "Blight-Leiste",
+      "Heading": "Blight-Leiste",
+      "DisableBlink": "Blinzeln der Augen deaktivieren",
+      "DisableEyes": "Augen deaktivieren",
+      "ResetPosition": "Position zurücksetzen",
+      "ShowBar": "Blight-Leiste anzeigen",
+      "NoInstance": "Keine Blight-Leiste gefunden.",
+      "PositionReset": "Position zurückgesetzt.",
+      "Shown": "Blight-Leiste angezeigt."
+    },
+    "SecondaryPanel": {
+      "Title": "Sekundäre Blight-Leisten",
+      "Hint": "Einzelnen Spielern eine sekundäre Blight-Leiste zuweisen. Jede Leiste hat eine eigene Beschriftung und eigene Stufenwerte.",
+      "NoPlayers": "Keine Spieler gefunden."
+    },
+    "SecondaryConfig": {
+      "Title": "Sekundäre Blight-Leiste",
+      "BarLabel": "Beschriftung",
+      "Placeholder": "z. B. Verfluchte Rune",
+      "Heading": "Blight pro Stufe",
+      "Hint": "Maximales Blight pro Charakterstufe. 0 verwendet die Standardskalierung.",
+      "Saved": "Sekundäre Blight-Leiste für {name} gespeichert.",
+      "Removed": "Sekundäre Blight-Leiste für {name} entfernt."
+    },
+    "BolusConfig": {
+      "Title": "Bolus-Stufen konfigurieren",
+      "Heading": "Bolus-Stufenkonfiguration",
+      "Hint": "Werte für jede Bolus-Stufe anpassen. Änderungen gelten sofort für alle künftigen Bolus-Anwendungen. <strong>Verfallstage</strong> auf <strong>0</strong> setzen, um den Verfall für diese Stufe zu deaktivieren.",
+      "Note": "<strong>Hinweis:</strong> Gegenstandsbeschreibungen im Kompendium werden nicht automatisch aktualisiert. Nach Wertänderungen die Beschreibungen manuell im Kompendium anpassen.",
+      "ColTier": "Stufe",
+      "ColReduction": "Blight −",
+      "ColFloor": "Untergrenze",
+      "ColDC": "Überdosis-SG",
+      "ColDegrade": "Verfall (Tage)",
+      "ColCooldown": "Abklingzeit (h)",
+      "Saved": "Bolus-Konfiguration gespeichert.",
+      "Reset": "Bolus-Konfiguration auf Standard zurückgesetzt."
+    },
+    "EyeConfig": {
+      "Title": "Augen konfigurieren",
+      "Hint": "Die Augen auf der Blight-Leiste konfigurieren. Jedes Auge erscheint, sobald das Blight seine Schwelle erreicht. Position in Pixeln innerhalb des 300×90-Containers (die Leiste sitzt bei top: 25px, Höhe: 40px).",
+      "Hint2": "Änderungen gelten nach dem Speichern sofort für alle verbundenen Spieler.",
+      "ColLeft": "Links (px)",
+      "ColLeftTooltip": "Abstand in px vom linken Rand der Leiste",
+      "ColTop": "Oben (px)",
+      "ColTopTooltip": "Abstand in px vom oberen Rand des Containers",
+      "ColBlink": "Blinzeln (s)",
+      "ColBlinkTooltip": "Dauer eines Blinzelzyklus in Sekunden",
+      "ColDelay": "Verzögerung (s)",
+      "ColDelayTooltip": "Startverzögerung der Blinzelanimation in Sekunden",
+      "ColThreshold": "Schwelle (%)",
+      "ColThresholdTooltip": "Blight-Prozentwert, ab dem dieses Auge erscheint",
+      "AddEye": "Auge hinzufügen",
+      "RemoveEye": "Dieses Auge entfernen",
+      "Saved": "Augen-Konfiguration gespeichert. Blight-Leisten werden neu gezeichnet.",
+      "Reset": "Augen-Konfiguration auf Standard zurückgesetzt."
+    }
+  }
+}

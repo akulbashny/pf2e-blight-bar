@@ -1,0 +1,21 @@
+{
+  "_id": "blightBarMacro03",
+  "name": "Change Blight",
+  "type": "script",
+  "img": "icons/magic/unholy/hand-marked-pink.webp",
+  "command": "const isGM = game.user.isGM;\nconst secConfig = game.settings.get(\"pf2e-blight-bar\", \"secondary-blight-config\") ?? {};\nconst currentChar = game.user.character;\nconst currentHasSec = !!(currentChar && secConfig[currentChar.id]);\nconst playerUsers = isGM ? game.users.filter(u => !u.isGM && u.character) : [];\n\nif (!isGM && !currentChar) return ui.notifications.error(\"No character assigned.\");\n\nlet selectedActorId = isGM ? (playerUsers[0]?.character?.id ?? null) : (currentChar?.id ?? null);\n\nfunction buildBarOptions(actorId) {\n  const sc = secConfig[actorId];\n  let opts = '<option value=\"primary\">Main Bar</option>';\n  if (sc) opts += '<option value=\"secondary\">' + sc.label + '</option>';\n  return opts;\n}\n\nfunction buildContent() {\n  let html = '<form>';\n  if (isGM && playerUsers.length) {\n    html += '<div class=\"form-group\"><label>Player</label><select id=\"bb-actor-select\">';\n    for (const u of playerUsers) {\n      html += '<option value=\"' + u.character.id + '\">' + u.character.name + ' (' + u.name + ')</option>';\n    }\n    html += '</select></div>';\n  }\n  if (isGM || currentHasSec) {\n    html += '<div class=\"form-group\"><label>Bar</label><select id=\"bb-bar-select\">' + buildBarOptions(selectedActorId) + '</select></div>';\n  }\n  html += '<div class=\"form-group\"><label>Amount</label><input autofocus type=\"number\" id=\"bb-blight-input\"/></div><p style=\"font-size:0.85em;color:#888;margin:4px 0 0;\">Use a negative value to reduce blight.</p></form>';\n  return html;\n}\n\nconst d = new Dialog({\n  title: \"Change Blight\",\n  content: buildContent(),\n  render: (html) => {\n    html.find(\"#bb-actor-select\").on(\"change\", (e) => {\n      selectedActorId = e.target.value;\n      html.find(\"#bb-bar-select\").html(buildBarOptions(selectedActorId));\n    });\n  },\n  buttons: {\n    yes: {\n      icon: \"<i class='fas fa-check'></i>\",\n      label: \"Update\",\n      callback: (html) => {\n        const amount = Number(html.find(\"#bb-blight-input\").val());\n        if (isNaN(amount) || amount === 0) return ui.notifications.warn(\"Please enter a non-zero value.\");\n        const barType = html.find(\"#bb-bar-select\").val() ?? \"primary\";\n        const target = selectedActorId ?? currentChar;\n        if (barType === \"secondary\") {\n          window.blightBar.increaseBlightSecondary(amount, target);\n        } else {\n          window.blightBar.increaseBlight(amount, target);\n        }\n      }\n    },\n    cancel: { icon: \"<i class='fas fa-times'></i>\", label: \"Cancel\" }\n  },\n  default: \"yes\"\n});\nd.render(true);",
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "coreVersion": "13",
+    "systemId": "pf2e",
+    "systemVersion": "7.0.0",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  }
+}

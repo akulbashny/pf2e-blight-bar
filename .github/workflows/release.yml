@@ -1,0 +1,57 @@
+name: Release
+
+# Builds the distributable zip and attaches it (plus a version-stamped
+# module.json) to the GitHub Release. Triggered when you publish a release
+# whose tag is like "v1.1.0".
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Derive version from tag
+        id: meta
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Stamp module.json (version + release-specific URLs)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("module.json", "utf8"));
+            const repo = process.env.GITHUB_REPOSITORY;          // sylicilat/pf2e-blight-bar
+            const tag  = process.env.GITHUB_REF_NAME;            // v1.1.0
+            m.version  = "${{ steps.meta.outputs.version }}";
+            // manifest always serves the latest release; download is pinned to this tag
+            m.manifest = `https://github.com/${repo}/releases/latest/download/module.json`;
+            m.download = `https://github.com/${repo}/releases/download/${tag}/pf2e-blight-bar.zip`;
+            fs.writeFileSync("module.json", JSON.stringify(m, null, 2) + "\n");
+          '
+
+      - name: Build distributable zip
+        run: |
+          zip -r pf2e-blight-bar.zip \
+            module.json \
+            LICENSE \
+            README.md \
+            CHANGELOG.md \
+            scripts \
+            styles \
+            templates \
+            lang \
+            packs/pf2e-blight-bar-macros \
+            packs/pf2e-blight-bar-items \
+            -x '*/LOCK' '*/LOG' '*/LOG.old'
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            module.json
+            pf2e-blight-bar.zip

@@ -1,25 +1,30 @@
-import { registerSettings } from "./settings.js";
-import { registerDamageIntercept, registerPreUpdateActorHook, registerChatAnnotation } from "./blight/damage.js";
+import { registerDamageIntercept, registerPreUpdateActorHook, registerChatAnnotation, registerSocketHandlers, registerBlightPopup } from "./blight/damage.js";
 import { ensureBlightMacro, ensureTransferBlightMacro, ensureGmBlightMacro } from "./blight/macro.js";
 import { resolveActor } from "./utils.js";
 import { blightLevelTable } from "./constants.js";
-import { BlightBarApp } from "./apps/BlightBarApp.js";
-import { GmBlightPanel } from "./apps/GmBlightPanel.js";
 import { registerBolusIntercept, registerDegradationHook, registerBolusTimeDisplay } from "./items/bolus.js";
 import { bbLog } from "./utils.js";
 
+// settings.js and the apps/* modules read the `foundry` global at evaluation
+// time (they destructure foundry.applications.* at module top level). Importing
+// them statically here evaluates them as soon as our module loads, which can
+// run before core finishes defining `foundry` — causing an intermittent
+// "foundry is not defined" on reload. Importing them dynamically inside the
+// init/ready hooks guarantees `foundry` exists first.
 
-Hooks.once("init", () => {
+Hooks.once("init", async () => {
   bbLog("init — registering settings, intercepts, and templates");
   Handlebars.registerHelper("blight_level_inc", (i) => i + 1);
 
   registerDamageIntercept();
   registerPreUpdateActorHook();
   registerChatAnnotation();
-  registerSettings();
   registerBolusIntercept();
 
-  loadTemplates([
+  const { registerSettings } = await import("./settings.js");
+  registerSettings();
+
+  foundry.applications.handlebars.loadTemplates([
     "modules/pf2e-blight-bar/templates/blight-bar-fancy.html",
   ]);
   bbLog("init — complete");
@@ -30,6 +35,11 @@ Hooks.once("ready", async () => {
   console.log("[Blight Bar] ready — user:", game.user.name, "| isGM:", game.user.isGM);
 
   registerBolusTimeDisplay();
+  registerSocketHandlers();
+  registerBlightPopup();
+
+  const { BlightBarApp } = await import("./apps/BlightBarApp.js");
+  const { GmBlightPanel } = await import("./apps/GmBlightPanel.js");
 
   window.blightBar = {
     bar:     null,
@@ -96,7 +106,7 @@ Hooks.once("ready", async () => {
 
       const secConfig = game.settings.get("pf2e-blight-bar", "secondary-blight-config") ?? {};
       const config    = secConfig[target.id];
-      if (!config) return ui.notifications.error(`No secondary blight bar configured for ${target.name}.`);
+      if (!config) return ui.notifications.error(game.i18n.format("BLIGHTBAR.Transfer.NoSecondary", { name: target.name }));
 
       const level   = Number(target.system.details.level?.value || 1);
       const ovr     = JSON.parse(game.settings.get("pf2e-blight-bar", "blight-bar-overrides") || "[]");
@@ -109,22 +119,22 @@ Hooks.once("ready", async () => {
       let newPrimary, newSecondary;
       if (toSecondary) {
         if (primary < amount) {
-          ui.notifications.warn(`Not enough blight to transfer. You have ${primary}, trying to transfer ${amount}.`);
+          ui.notifications.warn(game.i18n.format("BLIGHTBAR.Transfer.NotEnoughPrimary", { current: primary, amount }));
           return;
         }
         if (secondary + amount > maxSec) {
-          ui.notifications.warn(`"${config.label}" would overflow (${secondary} + ${amount} > ${maxSec}).`);
+          ui.notifications.warn(game.i18n.format("BLIGHTBAR.Transfer.OverflowSecondary", { label: config.label, current: secondary, amount, max: maxSec }));
           return;
         }
         newPrimary   = primary   - amount;
         newSecondary = secondary + amount;
       } else {
         if (secondary < amount) {
-          ui.notifications.warn(`Not enough blight in "${config.label}". It has ${secondary}, trying to transfer ${amount}.`);
+          ui.notifications.warn(game.i18n.format("BLIGHTBAR.Transfer.NotEnoughSecondary", { label: config.label, current: secondary, amount }));
           return;
         }
         if (primary + amount > maxPri) {
-          ui.notifications.warn(`Your blight bar would overflow (${primary} + ${amount} > ${maxPri}).`);
+          ui.notifications.warn(game.i18n.format("BLIGHTBAR.Transfer.OverflowPrimary", { current: primary, amount, max: maxPri }));
           return;
         }
         newPrimary   = primary   + amount;

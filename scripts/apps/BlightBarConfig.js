@@ -1,11 +1,12 @@
 import { blightLevelTable } from "../constants.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+const { FormDataExtended } = foundry.applications.ux;
 
 export class BlightBarConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "blight-bar-options",
-    window: { title: "Configure Blight Levels", resizable: false },
+    window: { title: "BLIGHTBAR.LevelsConfig.Title", resizable: false },
     position: { width: 480 },
   };
 
@@ -34,12 +35,12 @@ export class BlightBarConfig extends HandlebarsApplicationMixin(ApplicationV2) {
         overrides.push(isNaN(val) || val <= 0 ? 0 : val);
       }
       await game.settings.set("pf2e-blight-bar", "blight-bar-overrides", JSON.stringify(overrides));
-      ui.notifications.info("Blight level configuration saved.");
+      ui.notifications.info(game.i18n.localize("BLIGHTBAR.LevelsConfig.Saved"));
     });
 
     el.querySelector("#restore-defaults")?.addEventListener("click", async () => {
       await game.settings.set("pf2e-blight-bar", "blight-bar-overrides", JSON.stringify([]));
-      ui.notifications.info("Blight level overrides reset to defaults.");
+      ui.notifications.info(game.i18n.localize("BLIGHTBAR.LevelsConfig.Reset"));
       this.render({ force: true });
     });
   }

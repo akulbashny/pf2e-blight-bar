@@ -4,15 +4,38 @@ import { SecondaryBlightPanel } from "./apps/SecondaryBlightPanel.js";
 import { BolusConfig } from "./apps/BolusConfig.js";
 import { EyeConfig } from "./apps/EyeConfig.js";
 import { DEFAULT_BOLUS_CONFIG, DEFAULT_EYE_CONFIG } from "./constants.js";
+import { getAllBars } from "./utils.js";
+
+// Foundry invokes onChange locally for client-scope settings and on every
+// connected client for world-scope settings — so attaching this to a setting
+// makes its changes apply live everywhere without a reload.
+const rerenderBars = () => getAllBars().forEach(bar => bar.render({ force: true }));
 
 export function registerSettings() {
   game.settings.register("pf2e-blight-bar", "debug", {
-    name: "Debug Logging",
-    hint: "Log verbose Blight Bar diagnostics to the browser console.",
+    name: "BLIGHTBAR.Settings.Debug.Name",
+    hint: "BLIGHTBAR.Settings.Debug.Hint",
     scope: "client",
     config: true,
     type: Boolean,
     default: false
+  });
+
+  game.settings.register("pf2e-blight-bar", "blight-popup", {
+    name: "BLIGHTBAR.Settings.Popup.Name",
+    hint: "BLIGHTBAR.Settings.Popup.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+
+  game.settings.register("pf2e-blight-bar", "blight-popup-color", {
+    name: "BLIGHTBAR.Settings.PopupColor.Name",
+    hint: "BLIGHTBAR.Settings.PopupColor.Hint",
+    scope: "world",
+    config: true,
+    type: new foundry.data.fields.ColorField({ nullable: false, initial: "#9b59b6" })
   });
 
   game.settings.register("pf2e-blight-bar", "blight-bar-positions", {
@@ -28,7 +51,8 @@ export function registerSettings() {
     scope: "world",
     config: false,
     type: String,
-    default: JSON.stringify([])
+    default: JSON.stringify([]),
+    onChange: rerenderBars
   });
 
   game.settings.register("pf2e-blight-bar", "blight-bar-disable-blink", {
@@ -36,7 +60,8 @@ export function registerSettings() {
     scope: "client",
     config: false,
     type: Boolean,
-    default: false
+    default: false,
+    onChange: rerenderBars
   });
 
   game.settings.register("pf2e-blight-bar", "blight-bar-disable-eyes", {
@@ -44,16 +69,17 @@ export function registerSettings() {
     scope: "client",
     config: false,
     type: Boolean,
-    default: false
+    default: false,
+    onChange: rerenderBars
   });
 
   game.settings.register("pf2e-blight-bar", "secondary-blight-config", {
     name: "Secondary Blight Bar Config",
     scope: "world",
     config: false,
-    requiresReload: true,
     type: Object,
-    default: {}
+    default: {},
+    onChange: rerenderBars
   });
 
   game.settings.register("pf2e-blight-bar", "bolus-config", {
@@ -69,49 +95,50 @@ export function registerSettings() {
     scope: "world",
     config: false,
     type: Array,
-    default: DEFAULT_EYE_CONFIG
+    default: DEFAULT_EYE_CONFIG,
+    onChange: rerenderBars
   });
 
   game.settings.registerMenu("pf2e-blight-bar", "blight-levels-config", {
-    name: "Configure Blight Levels",
-    label: "Configure Blight Levels",
-    hint: "Set maximum blight per character level (GM only).",
+    name: "BLIGHTBAR.Settings.LevelsMenu.Name",
+    label: "BLIGHTBAR.Settings.LevelsMenu.Name",
+    hint: "BLIGHTBAR.Settings.LevelsMenu.Hint",
     icon: "fas fa-smog",
     type: BlightBarConfig,
     restricted: true
   });
 
   game.settings.registerMenu("pf2e-blight-bar", "secondary-blight-bars", {
-    name: "Secondary Blight Bars",
-    label: "Secondary Blight Bars",
-    hint: "Assign a secondary blight bar to individual players (GM only).",
+    name: "BLIGHTBAR.Settings.SecondaryMenu.Name",
+    label: "BLIGHTBAR.Settings.SecondaryMenu.Name",
+    hint: "BLIGHTBAR.Settings.SecondaryMenu.Hint",
     icon: "fas fa-layer-group",
     type: SecondaryBlightPanel,
     restricted: true
   });
 
   game.settings.registerMenu("pf2e-blight-bar", "bolus-config-menu", {
-    name: "Configure Boluses",
-    label: "Configure Boluses",
-    hint: "Adjust bolus tier stats (reduction, floor, overuse DC, degradation). Set Degrade Days to 0 to disable degradation (GM only).",
+    name: "BLIGHTBAR.Settings.BolusMenu.Name",
+    label: "BLIGHTBAR.Settings.BolusMenu.Name",
+    hint: "BLIGHTBAR.Settings.BolusMenu.Hint",
     icon: "fas fa-flask",
     type: BolusConfig,
     restricted: true
   });
 
   game.settings.registerMenu("pf2e-blight-bar", "eye-config-menu", {
-    name: "Configure Eyes",
-    label: "Configure Eyes",
-    hint: "Set the number, position, blink timing, and activation threshold of the eyes on the blight bar (GM only).",
+    name: "BLIGHTBAR.Settings.EyeMenu.Name",
+    label: "BLIGHTBAR.Settings.EyeMenu.Name",
+    hint: "BLIGHTBAR.Settings.EyeMenu.Hint",
     icon: "fas fa-eye",
     type: EyeConfig,
     restricted: true
   });
 
   game.settings.registerMenu("pf2e-blight-bar", "blight-bar-settings", {
-    name: "Blight Bar",
-    label: "Blight Bar",
-    hint: "Personalise your blight bar: style, position, and visibility.",
+    name: "BLIGHTBAR.Settings.PlayerMenu.Name",
+    label: "BLIGHTBAR.Settings.PlayerMenu.Name",
+    hint: "BLIGHTBAR.Settings.PlayerMenu.Hint",
     icon: "fas fa-eye",
     type: BlightBarPlayerSettings,
     restricted: false

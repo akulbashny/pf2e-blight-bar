@@ -1,0 +1,65 @@
+{
+  "_id": "blightBarItem000",
+  "name": "Bolus (Spoiled)",
+  "type": "consumable",
+  "img": "systems/pf2e/icons/default-icons/consumable.svg",
+  "system": {
+    "description": {
+      "value": "<p>A bolus that has spoiled and lost all medicinal properties. It cannot be used and will only make the consumer feel ill.</p>"
+    },
+    "quantity": 1,
+    "weight": {
+      "value": "L"
+    },
+    "price": {
+      "value": {
+        "gp": 0
+      }
+    },
+    "level": {
+      "value": 0
+    },
+    "traits": {
+      "value": [
+        "alchemical",
+        "consumable"
+      ],
+      "rarity": "common"
+    },
+    "consumableType": {
+      "value": "other"
+    },
+    "uses": {
+      "value": 1,
+      "max": 1,
+      "autoDestroy": false
+    },
+    "rules": [],
+    "slug": "bolus-spoiled",
+    "source": {
+      "value": "Blight Bar"
+    }
+  },
+  "flags": {
+    "pf2e-blight-bar": {
+      "bolus": {
+        "tier": 0,
+        "reduction": 0,
+        "floor": 0,
+        "dc": 0,
+        "degradeDays": 0,
+        "nextDegradeAt": 0
+      }
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "coreVersion": "13",
+    "systemId": "pf2e",
+    "systemVersion": "7.0.0",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  }
+}

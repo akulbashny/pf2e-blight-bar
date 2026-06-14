@@ -1,11 +1,12 @@
 import { DEFAULT_EYE_CONFIG } from "../constants.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+const { FormDataExtended } = foundry.applications.ux;
 
 export class EyeConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "eye-config",
-    window: { title: "Configure Eyes", resizable: true },
+    window: { title: "BLIGHTBAR.EyeConfig.Title", resizable: true },
     position: { width: 580, height: "auto" },
   };
 
@@ -52,15 +53,13 @@ export class EyeConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       }));
 
       await game.settings.set("pf2e-blight-bar", "blight-bar-eye-config", updated);
-      ui.notifications.info("Eye configuration saved. Re-rendering blight bars.");
-      window.blightBar?.bar?.render({ force: true });
+      ui.notifications.info(game.i18n.localize("BLIGHTBAR.EyeConfig.Saved"));
     });
 
     el.querySelector("#restore-eye-defaults")?.addEventListener("click", async () => {
       await game.settings.set("pf2e-blight-bar", "blight-bar-eye-config", DEFAULT_EYE_CONFIG);
-      ui.notifications.info("Eye configuration reset to defaults.");
+      ui.notifications.info(game.i18n.localize("BLIGHTBAR.EyeConfig.Reset"));
       this.render({ force: true });
-      window.blightBar?.bar?.render({ force: true });
     });
   }
 }

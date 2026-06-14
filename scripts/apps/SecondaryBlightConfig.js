@@ -4,10 +4,11 @@ import { bbLog } from "../utils.js";
 const MOD = "pf2e-blight-bar";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+const { FormDataExtended } = foundry.applications.ux;
 
 export class SecondaryBlightConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    window: { title: "Secondary Blight Bar", resizable: false },
+    window: { title: "BLIGHTBAR.SecondaryConfig.Title", resizable: false },
     position: { width: 480 },
   };
 
@@ -54,7 +55,7 @@ export class SecondaryBlightConfig extends HandlebarsApplicationMixin(Applicatio
         bbLog(`SecondaryBlightConfig: initialised blightSecondary=0 on ${this._actor.name}`);
       }
 
-      ui.notifications.info(`Secondary blight bar saved for ${this._actor.name}.`);
+      ui.notifications.info(game.i18n.format("BLIGHTBAR.SecondaryConfig.Saved", { name: this._actor.name }));
       this.render({ force: true });
     });
 
@@ -63,7 +64,7 @@ export class SecondaryBlightConfig extends HandlebarsApplicationMixin(Applicatio
       const secConfig = game.settings.get(MOD, "secondary-blight-config") ?? {};
       delete secConfig[this._actor.id];
       await game.settings.set(MOD, "secondary-blight-config", secConfig);
-      ui.notifications.info(`Secondary blight bar removed for ${this._actor.name}.`);
+      ui.notifications.info(game.i18n.format("BLIGHTBAR.SecondaryConfig.Removed", { name: this._actor.name }));
       this.close();
     });
   }

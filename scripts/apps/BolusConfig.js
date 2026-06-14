@@ -1,11 +1,12 @@
 import { DEFAULT_BOLUS_CONFIG } from "../constants.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+const { FormDataExtended } = foundry.applications.ux;
 
 export class BolusConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "bolus-config",
-    window: { title: "Configure Bolus Tiers", resizable: true },
+    window: { title: "BLIGHTBAR.BolusConfig.Title", resizable: true },
     position: { width: 660, height: "auto" },
   };
 
@@ -25,22 +26,28 @@ export class BolusConfig extends HandlebarsApplicationMixin(ApplicationV2) {
 
     el.querySelector("#save-bolus-config")?.addEventListener("click", async () => {
       const formData = new FormDataExtended(el.querySelector("form"));
+      // Empty or non-numeric fields keep the tier default. 0 is a valid value
+      // (e.g. Degrade Days 0 disables degradation), so don't use || here.
+      const num = (raw, fallback) => {
+        const n = Number(raw);
+        return raw === "" || raw == null || Number.isNaN(n) ? fallback : n;
+      };
       const tiers = DEFAULT_BOLUS_CONFIG.map(def => ({
-        tier:         def.tier,
-        name:         def.name,
-        reduction:    Math.max(1, Number(formData.object[`reduction-${def.tier}`])     || def.reduction),
-        floor:        Math.max(0, Number(formData.object[`floor-${def.tier}`])         ?? def.floor),
-        dc:           Math.max(0, Number(formData.object[`dc-${def.tier}`])            || def.dc),
-        degradeDays:  Math.max(0, Number(formData.object[`degrade-${def.tier}`])      ?? def.degradeDays),
-        cooldownHours: Math.max(0, Number(formData.object[`cooldown-${def.tier}`])    ?? def.cooldownHours),
+        tier:          def.tier,
+        name:          def.name,
+        reduction:     Math.max(1, num(formData.object[`reduction-${def.tier}`], def.reduction)),
+        floor:         Math.max(0, num(formData.object[`floor-${def.tier}`],     def.floor)),
+        dc:            Math.max(0, num(formData.object[`dc-${def.tier}`],        def.dc)),
+        degradeDays:   Math.max(0, num(formData.object[`degrade-${def.tier}`],   def.degradeDays)),
+        cooldownHours: Math.max(0, num(formData.object[`cooldown-${def.tier}`],  def.cooldownHours)),
       }));
       await game.settings.set("pf2e-blight-bar", "bolus-config", tiers);
-      ui.notifications.info("Bolus configuration saved.");
+      ui.notifications.info(game.i18n.localize("BLIGHTBAR.BolusConfig.Saved"));
     });
 
     el.querySelector("#restore-bolus-defaults")?.addEventListener("click", async () => {
       await game.settings.set("pf2e-blight-bar", "bolus-config", DEFAULT_BOLUS_CONFIG);
-      ui.notifications.info("Bolus configuration reset to defaults.");
+      ui.notifications.info(game.i18n.localize("BLIGHTBAR.BolusConfig.Reset"));
       this.render({ force: true });
     });
   }
